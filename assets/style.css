@@ -108,3 +108,9 @@ footer{border-top:1px solid var(--line);padding:32px 0 40px;color:var(--fg2);fon
 
 @media(max-width:999px){.hero::after{background:linear-gradient(180deg,rgba(8,18,42,.35) 0,rgba(8,18,42,.45) 40%,rgba(8,18,42,.78) 100%)}}
 @media(max-width:999px){.jobs{grid-auto-rows:minmax(210px,auto)}:lang(my) .job:not(.big),:lang(si) .job:not(.big){min-height:250px}:lang(my) .job b,:lang(si) .job b{font-size:18px}:lang(my) .job span,:lang(si) .job span{font-size:13.500px}}
+
+/* 첫 화면 구인자 버튼 (한국어만) */
+.hb{display:inline-flex;align-self:flex-start;align-items:center;gap:10px;margin-top:14px;min-height:54px;padding:10px 20px;border-radius:12px;background:#184a2e;border:1.5px solid #59b36a;color:#d5ecd9;text-decoration:none;font-size:16px;line-height:1.4}
+.hb b{color:#fff;font-size:17px}.hb:hover{filter:brightness(1.15)}
+@media(max-width:999px){.hb{align-self:stretch;justify-content:center;margin-top:10px;padding:10px 12px;gap:8px;font-size:14.5px}.hb b{font-size:15.5px}html[lang=ko] .hero{min-height:500px}:lang(ko) h1{margin-top:28px}:lang(ko) .hero .cta{margin-top:18px}}
+html:not([lang=ko]) .hb{display:none}
