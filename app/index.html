@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>다모아인력(DAMOA) 공식</title>
+    <meta name="description" content="충남 예산 다모아 인력소개소 공식 앱. 구인·구직 신청, 출근 배정, 일당·정산 확인.">
+    <link rel="canonical" href="https://seperosjhg.github.io/damoa/app/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="다모아인력(DAMOA) 공식 앱">
+    <meta property="og:description" content="구인·구직 신청, 출근 배정, 일당·정산 확인. 홈 화면에 앱으로 저장해 쓰세요.">
+    <meta property="og:url" content="https://seperosjhg.github.io/damoa/app/">
+    <meta property="og:image" content="https://seperosjhg.github.io/damoa/assets/og-ko.jpg?v=2">
+    <!-- PWA 홈 화면 추가 시 앱처럼 보이도록 메타 태그 설정 -->
+    <meta name="theme-color" content="#F97316">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="다모아인력">
+    <meta name="mobile-web-app-capable" content="yes">
+    <!-- 설치 버튼 한 번으로 홈 화면에 저장되게 하는 설정 파일과 아이콘 -->
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+    
+    <!-- Google Fonts: Inter 및 Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            background-color: #E5E7EB;
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 모바일 앱 화면처럼 중앙 정렬 및 그림자 */
+        .app-container {
+            background-color: #F3F4F6;
+            min-height: 100vh;
+            width: 100%;
+            max-width: 440px;
+            margin: 0 auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        /* 부드러운 점멸 애니메이션 */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            100% { transform: scale(2.0); opacity: 0; }
+        }
+        .status-dot-ring::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 9999px;
+            background-color: inherit;
+            animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        /* 버튼 클릭 피드백 */
+        .btn-press {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .btn-press:active {
+            transform: scale(0.98);
+        }
+        /* 모달 페이드인 */
+        @keyframes modal-in {
+            from { opacity: 0; transform: translateY(16px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .modal-animate {
+            animation: modal-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+    <!-- 화면 모양(미리 만들어 둔 Tailwind CSS). 인터넷이 느려도 바로 뜬다 -->
+    <link rel="stylesheet" href="./app.css?v=1">
+</head>
+<body class="antialiased text-gray-800">
+
+    <!-- 메인 앱 컨테이너 -->
+    <div class="app-container relative flex flex-col justify-between pb-8">
+        <!-- 상단 포인트 라인 -->
+        <div class="h-1.5 w-full bg-damoa-navy"></div>
+
+        <div class="px-4 pt-4 space-y-3.5 flex-1">
+            <!-- 1. 상단 오렌지색 설치 유도 배너 -->
+            <div class="bg-gradient-to-r from-[#FB923C] to-[#F97316] rounded-2xl p-3.5 shadow-md flex items-center justify-between gap-2 btn-press cursor-pointer" id="install-top" onclick="installApp()">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-white/25 flex items-center justify-center shrink-0">
+                        <!-- 스마트폰 다운로드 아이콘 -->
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v5m0 0l-2-2m2 2l2-2"></path>
+                        </svg>
+                    </div>
+                    <span id="txt-top-banner" class="text-white font-bold text-[14px] leading-tight truncate">폰 바탕화면에 앱으로 저장하기</span>
+                </div>
+                <button id="txt-install-btn" type="button" class="bg-white text-damoa-orange font-bold text-xs px-3.5 py-2 rounded-full shadow-sm shrink-0 hover:bg-orange-50 transition">
+                    설치
+                </button>
+            </div>
+
+            <!-- 2. 상단 정보 바 (위치 배지 & 다국어 드롭다운) -->
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+                <!-- 왼쪽 위치 배지 -->
+                <div class="bg-white px-3.5 py-1.5 rounded-full shadow-sm border border-gray-100 flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-damoa-orange shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    <span id="txt-location" class="text-xs font-semibold text-gray-700">충남 예산 · 오가면</span>
+                </div>
+
+                <!-- 오른쪽 다국어 선택 드롭다운 -->
+                <div class="relative">
+                    <div class="bg-white px-3 py-1.5 rounded-full shadow-sm border border-gray-100 flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-damoa-navy shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path>
+                        </svg>
+                        <select id="lang-select" onchange="changeLanguage(this.value)" class="bg-transparent text-xs font-semibold text-gray-700 focus:outline-none cursor-pointer pr-1">
+                            <option value="ko">한국어</option>
+                            <option value="en">English</option>
+                            <option value="vi">Tiếng Việt</option>
+                            <option value="zh">中文</option>
+                            <option value="th">ไทย</option>
+                            <option value="km">ភាសាខ្មែរ</option>
+                            <option value="ne">नेपाली</option>
+                            <option value="my">မြန်မာ</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. 로고 카드 -->
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 flex flex-col items-center justify-center relative overflow-hidden">
+                <!-- SVG 곡선 장식 및 로고 영역 -->
+                <div class="relative w-full max-w-[260px] flex flex-col items-center justify-center py-2">
+                    <svg class="w-full h-auto absolute top-0 left-0 pointer-events-none" viewBox="0 0 300 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 상단 오렌지 곡선 -->
+                        <path d="M 45 36 Q 145 5 255 40" stroke="#F97316" stroke-width="4.5" stroke-linecap="round"/>
+                        <!-- 왼쪽 네이비 곡선 -->
+                        <path d="M 38 78 Q 28 48 62 28" stroke="#0B3A75" stroke-width="5" stroke-linecap="round"/>
+                    </svg>
+                    
+                    <div class="relative z-10 text-center mt-4">
+                        <h1 class="text-[40px] font-extrabold text-damoa-navy tracking-tight leading-none">다모아</h1>
+                        <p class="text-[12px] font-bold text-damoa-orange tracking-[0.28em] mt-1">DAMOA</p>
+                        
+                        <div class="flex items-center justify-center gap-2.5 mt-2">
+                            <span class="w-1.5 h-5 bg-damoa-orange rounded-full inline-block"></span>
+                            <span id="txt-logo-badge" class="bg-damoa-navy text-white text-xs font-bold px-5 py-1.5 rounded-full shadow-sm tracking-wide">
+                                인력소개소
+                            </span>
+                            <span class="w-1.5 h-5 bg-damoa-orange rounded-full inline-block"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. 실시간 상담 상태 카드 (어두운 네이비 배경) -->
+            <div class="bg-damoa-dark rounded-2xl p-4 shadow-md flex items-center justify-between text-white">
+                <div class="flex items-center gap-3.5 min-w-0">
+                    <!-- 상태 표시등 -->
+                    <div class="relative flex h-3.5 w-3.5 shrink-0 ml-1">
+                        <span id="status-dot" class="status-dot-ring relative inline-flex rounded-full h-3.5 w-3.5 bg-green-400"></span>
+                    </div>
+                    <div class="min-w-0">
+                        <p id="txt-status-title" class="font-bold text-[15px] leading-snug truncate">지금 상담 가능합니다</p>
+                        <p id="txt-status-hours" class="text-xs text-gray-300 mt-0.5">운영시간 04:00 ~ 23:00</p>
+                    </div>
+                </div>
+                <!-- 오른쪽 KST 실시간 시계 -->
+                <div class="bg-white/10 rounded-xl px-3.5 py-2 text-center shrink-0 border border-white/10">
+                    <div class="text-[10px] font-semibold text-gray-300 tracking-wider leading-none mb-1">KST</div>
+                    <div id="kst-clock" class="text-base font-extrabold tracking-tight leading-none font-mono">00:00</div>
+                </div>
+            </div>
+
+            <!-- 5. 슬로건 -->
+            <div class="text-center py-1">
+                <p id="txt-slogan" class="text-[13px] font-semibold text-gray-600 tracking-tight">
+                    믿을 수 있는 현장 연결 · 신속하고 정확한 정산
+                </p>
+            </div>
+
+            <!-- 6. 메인 버튼 3개 -->
+            <div class="space-y-3">
+                <!-- 버튼 1: 구인 · 구직 신청하기 (딥 네이비 강조 -> 처조카 홈페이지 연결) -->
+                <a href="https://seperosjhg.github.io/damoa/" target="_blank" rel="noopener noreferrer"
+                   class="btn-press bg-gradient-to-r from-[#0B3A75] to-[#1E4E8C] rounded-2xl p-4 shadow-md flex items-center justify-between text-white block">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <div id="txt-btn1-title" class="font-bold text-[16px] leading-tight">구인 · 구직 신청하기</div>
+                            <div id="txt-btn1-sub" class="text-xs text-blue-100 mt-1 truncate">간편 지원 및 인력 요청 (다국어 지원)</div>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-damoa-orange shrink-0 ml-2" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </a>
+
+                <!-- 버튼 2: 오늘 · 내일 출근 배정 확인 (흰색 카드 + 오렌지 테두리) -->
+                <button type="button" onclick="openInfoModal('assign')"
+                        class="btn-press w-full text-left bg-white rounded-2xl p-4 shadow-sm border-2 border-orange-300 flex items-center justify-between hover:bg-orange-50/30 transition">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-12 h-12 rounded-xl bg-damoa-orange flex items-center justify-center shrink-0 shadow-sm">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <div id="txt-btn2-title" class="font-bold text-[15px] text-gray-900 leading-tight">오늘 · 내일 출근 배정 확인</div>
+                            <div id="txt-btn2-sub" class="text-xs text-gray-500 mt-1 truncate">당일 현장 및 배정 현황 확인</div>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-damoa-orange shrink-0 ml-2" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10"></path>
+                    </svg>
+                </button>
+
+                <!-- 버튼 3: 일당 · 정산 확인 (흰색 카드 + 연회색 테두리) -->
+                <button type="button" onclick="openInfoModal('pay')"
+                        class="btn-press w-full text-left bg-white rounded-2xl p-4 shadow-sm border border-gray-200 flex items-center justify-between hover:bg-gray-50 transition">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6 text-damoa-navy" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <div id="txt-btn3-title" class="font-bold text-[15px] text-gray-900 leading-tight">일당 · 정산 확인</div>
+                            <div id="txt-btn3-sub" class="text-xs text-gray-500 mt-1 truncate">출력 내역 및 정산 조회</div>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-gray-400 shrink-0 ml-2" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- 7. 하단 오렌지색 홈 화면 추가 버튼 -->
+            <div class="pt-2" id="install-bottom">
+                <button type="button" onclick="installApp()"
+                        class="btn-press w-full bg-gradient-to-r from-[#FB923C] to-[#F97316] text-white font-bold text-[15px] py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2.5">
+                    <svg class="w-5 h-5 text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v5m0 0l-2-2m2 2l2-2"></path>
+                    </svg>
+                    <span id="txt-bottom-btn">홈 화면에 추가하여 앱처럼 쓰기</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 8. 최하단 푸터 -->
+        <footer class="text-center pt-6 px-4 space-y-1">
+            <p class="text-xs font-medium text-gray-400">© 다모아 인력소개소 (DAMOA)</p>
+            <a href="tel:041-332-8888" class="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-damoa-navy transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                </svg>
+                041-332-8888
+            </a>
+        </footer>
+    </div>
+
+    <!-- 모달 1: 홈 화면에 앱처럼 추가하는 방법 안내 -->
+    <div id="install-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'install-modal')">
+        <div class="modal-animate bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 id="txt-modal-install-title" class="text-lg font-bold text-gray-900">폰 바탕화면에 앱으로 추가</h2>
+                <button type="button" onclick="closeModal('install-modal')" class="p-1.5 rounded-full hover:bg-gray-100 text-gray-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-sm text-gray-700">
+                <div id="box-android" class="bg-orange-50 border border-orange-100 rounded-2xl p-3.5">
+                    <p id="txt-android-title" class="font-bold text-damoa-orange mb-1">안드로이드 (갤럭시 · 크롬/삼성인터넷)</p>
+                    <p id="txt-android-desc" class="text-xs leading-relaxed text-gray-600">
+                        우측 상단 또는 하단 <strong>메뉴(⋮ 또는 ≡)</strong> 버튼 클릭 → <strong>[홈 화면에 추가]</strong> 또는 <strong>[앱 설치]</strong> 선택
+                    </p>
+                </div>
+
+                <div id="box-ios" class="bg-blue-50 border border-blue-100 rounded-2xl p-3.5">
+                    <p id="txt-ios-title" class="font-bold text-damoa-navy mb-1">아이폰 (Safari)</p>
+                    <p id="txt-ios-desc" class="text-xs leading-relaxed text-gray-600">
+                        화면 하단 가운데 <strong>공유(□↑)</strong> 버튼 클릭 → 아래로 내려 <strong>[홈 화면에 추가]</strong> 선택 → 우측 상단 <strong>[추가]</strong>
+                    </p>
+                </div>
+            </div>
+
+            <button type="button" onclick="closeModal('install-modal')" id="txt-modal-close" class="w-full bg-damoa-navy text-white font-bold py-3 rounded-xl text-sm shadow hover:opacity-95 transition">
+                확인
+            </button>
+        </div>
+    </div>
+
+    <!-- 모달 2: 출근 배정 / 일당·정산 확인 안내 모달 -->
+    <div id="info-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'info-modal')">
+        <div class="modal-animate bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-orange-100 text-damoa-orange flex items-center justify-center mx-auto">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                </svg>
+            </div>
+            
+            <div>
+                <h2 id="txt-info-title" class="text-lg font-bold text-gray-900">출근 배정 확인</h2>
+                <p id="txt-info-desc" class="text-xs text-gray-600 mt-1.5 leading-relaxed">
+                    정확한 현장 배정 및 정산 조회는 전화 또는 카카오톡 채널로 빠르게 안내해 드립니다.
+                </p>
+            </div>
+
+            <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-3 text-xs text-yellow-900 font-medium">
+                <span id="txt-kakao-guide">카카오톡 채널 <strong>다모아인력</strong> 검색</span>
+            </div>
+
+            <div class="space-y-2 pt-1">
+                <a href="tel:041-332-8888" class="btn-press w-full bg-damoa-navy text-white font-bold py-3 rounded-xl text-sm shadow flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                    </svg>
+                    <span id="txt-call-btn">전화 연결 (041-332-8888)</span>
+                </a>
+                <button type="button" onclick="closeModal('info-modal')" id="txt-info-close" class="w-full bg-gray-100 text-gray-700 font-semibold py-2.5 rounded-xl text-sm hover:bg-gray-200 transition">
+                    닫기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 다국어 번역 데이터 사전
+        const i18n = {
+            ko: {
+                topBanner: '폰 바탕화면에 앱으로 저장하기',
+                installBtn: '설치',
+                location: '충남 예산 · 오가면',
+                logoBadge: '인력소개소',
+                statusOpen: '지금 상담 가능합니다',
+                statusClosed: '운영시간 외입니다 (04:00 오픈)',
+                statusHours: '운영시간 04:00 ~ 23:00',
+                slogan: '믿을 수 있는 현장 연결 · 신속하고 정확한 정산',
+                btn1Title: '구인 · 구직 신청하기',
+                btn1Sub: '간편 지원 및 인력 요청 (다국어 지원)',
+                btn2Title: '오늘 · 내일 출근 배정 확인',
+                btn2Sub: '당일 현장 및 배정 현황 확인',
+                btn3Title: '일당 · 정산 확인',
+                btn3Sub: '출력 내역 및 정산 조회',
+                bottomBtn: '홈 화면에 추가하여 앱처럼 쓰기',
+                installTitle: '폰 바탕화면에 앱으로 추가',
+                androidTitle: '안드로이드 (갤럭시 · 크롬/삼성인터넷)',
+                androidDesc: '우측 상단 또는 하단 <strong>메뉴(⋮ 또는 ≡)</strong> 버튼 클릭 → <strong>[홈 화면에 추가]</strong> 또는 <strong>[앱 설치]</strong> 선택',
+                iosTitle: '아이폰 (Safari)',
+                iosDesc: '화면 하단 가운데 <strong>공유(□↑)</strong> 버튼 클릭 → 아래로 내려 <strong>[홈 화면에 추가]</strong> 선택 → 우측 상단 <strong>[추가]</strong>',
+                confirm: '확인',
+                close: '닫기',
+                assignTitle: '오늘 · 내일 출근 배정 확인',
+                payTitle: '일당 · 정산 확인',
+                infoDesc: '정확한 현장 배정 및 정산 조회는 전화 또는 카카오톡 채널로 빠르게 안내해 드립니다.',
+                kakaoGuide: '카카오톡 채널 <strong>다모아인력</strong> 검색',
+                callBtn: '전화 연결 (041-332-8888)'
+            },
+            en: {
+                topBanner: 'Save as App on Home Screen',
+                installBtn: 'Install',
+                location: 'Yesan · Oga, Chungnam',
+                logoBadge: 'Job Agency',
+                statusOpen: 'Available for Consultation',
+                statusClosed: 'Closed (Opens at 04:00)',
+                statusHours: 'Hours 04:00 ~ 23:00',
+                slogan: 'Reliable Site Connection · Fast & Accurate Pay',
+                btn1Title: 'Apply / Request Workers',
+                btn1Sub: 'Easy application & staffing (Multilingual)',
+                btn2Title: 'Check Work Assignment',
+                btn2Sub: 'Today & Tomorrow site schedule',
+                btn3Title: 'Check Daily Pay & Settlement',
+                btn3Sub: 'Work history and payment inquiry',
+                bottomBtn: 'Add to Home Screen as an App',
+                installTitle: 'Add to Home Screen',
+                androidTitle: 'Android (Chrome / Samsung Internet)',
+                androidDesc: 'Tap the <strong>Menu (⋮ or ≡)</strong> button → select <strong>[Add to Home screen]</strong> or <strong>[Install app]</strong>',
+                iosTitle: 'iPhone (Safari)',
+                iosDesc: 'Tap the <strong>Share (□↑)</strong> button at the bottom → scroll down and tap <strong>[Add to Home Screen]</strong>',
+                confirm: 'OK',
+                close: 'Close',
+                assignTitle: 'Check Work Assignment',
+                payTitle: 'Check Daily Pay & Settlement',
+                infoDesc: 'For accurate assignment and payment details, please call us or contact KakaoTalk.',
+                kakaoGuide: 'Search <strong>다모아인력</strong> on KakaoTalk Channel',
+                callBtn: 'Call (041-332-8888)'
+            },
+            vi: {
+                topBanner: 'Lưu làm ứng dụng trên màn hình chính',
+                installBtn: 'Cài đặt',
+                location: 'Yesan · Oga, Chungnam',
+                logoBadge: 'Giới thiệu việc làm',
+                statusOpen: 'Có thể tư vấn ngay bây giờ',
+                statusClosed: 'Ngoài giờ làm việc (Mở 04:00)',
+                statusHours: 'Giờ hoạt động 04:00 ~ 23:00',
+                slogan: 'Kết nối công trường uy tín · Thanh toán nhanh chóng',
+                btn1Title: 'Đăng ký tìm việc / Tuyển dụng',
+                btn1Sub: 'Ứng tuyển nhanh (Hỗ trợ đa ngôn ngữ)',
+                btn2Title: 'Kiểm tra lịch đi làm hôm nay · mai',
+                btn2Sub: 'Xác nhận công trường và phân công',
+                btn3Title: 'Kiểm tra lương ngày · Quyết toán',
+                btn3Sub: 'Tra cứu ngày công và thanh toán',
+                bottomBtn: 'Thêm vào màn hình chính như ứng dụng',
+                installTitle: 'Thêm vào màn hình chính',
+                androidTitle: 'Android (Chrome / Samsung)',
+                androidDesc: 'Nhấn nút <strong>Menu (⋮ hoặc ≡)</strong> → chọn <strong>[Thêm vào màn hình chính]</strong>',
+                iosTitle: 'iPhone (Safari)',
+                iosDesc: 'Nhấn nút <strong>Chia sẻ (□↑)</strong> ở dưới cùng → chọn <strong>[Thêm vào MH chính]</strong>',
+                confirm: 'Xác nhận',
+                close: 'Đóng',
+                assignTitle: 'Kiểm tra lịch đi làm',
+                payTitle: 'Kiểm tra lương ngày · Quyết toán',
+                infoDesc: 'Vui lòng gọi điện hoặc liên hệ KakaoTalk để được hướng dẫn nhanh nhất.',
+                kakaoGuide: 'Tìm kiếm <strong>다모아인력</strong> trên KakaoTalk',
+                callBtn: 'Gọi điện (041-332-8888)'
+            },
+            zh: {
+                topBanner: '保存为桌面应用',
+                installBtn: '安装',
+                location: '忠南 礼山 · 吾可面',
+                logoBadge: '人力资源介绍所',
+                statusOpen: '现在可以咨询',
+                statusClosed: '非营业时间 (04:00 开始)',
+                statusHours: '营业时间 04:00 ~ 23:00',
+                slogan: '可靠的现场连接 · 快速准确的结算',
+                btn1Title: '求职 · 招工申请',
+                btn1Sub: '简便报名及用工申请 (多语言支持)',
+                btn2Title: '查看今天 · 明天出勤安排',
+                btn2Sub: '确认当日现场及分配情况',
+                btn3Title: '日薪 · 结算查询',
+                btn3Sub: '查看出勤记录及结算',
+                bottomBtn: '添加到主屏幕像App一样使用',
+                installTitle: '添加到手机主屏幕',
+                androidTitle: '安卓手机 (Chrome / 三星浏览器)',
+                androidDesc: '点击 <strong>菜单 (⋮ 或 ≡)</strong> → 选择 <strong>[添加到主屏幕]</strong> 或 <strong>[安装应用]</strong>',
+                iosTitle: '苹果手机 (Safari)',
+                iosDesc: '点击底部 <strong>分享 (□↑)</strong> 按钮 → 选择 <strong>[添加到主屏幕]</strong>',
+                confirm: '确定',
+                close: '关闭',
+                assignTitle: '出勤安排确认',
+                payTitle: '日薪 · 结算查询',
+                infoDesc: '如需查询准确的现场安排与结算，请致电或联系KakaoTalk频道。',
+                kakaoGuide: '在KakaoTalk搜索 <strong>다모아인력</strong>',
+                callBtn: '拨打电话 (041-332-8888)'
+            },
+            th: {
+                topBanner: 'บันทึกเป็นแอปบนหน้าจอหลัก',
+                installBtn: 'ติดตั้ง',
+                location: 'เยซาน · โอกา, ชุงนัม',
+                logoBadge: 'สำนักงานจัดหางาน',
+                statusOpen: 'พร้อมให้คำปรึกษาตอนนี้',
+                statusClosed: 'นอกเวลาทำการ (เปิด 04:00)',
+                statusHours: 'เวลาทำการ 04:00 ~ 23:00',
+                slogan: 'เชื่อถือได้ · จ่ายเงินรวดเร็วและถูกต้อง',
+                btn1Title: 'สมัครงาน / ขอกำลังคน',
+                btn1Sub: 'สมัครง่าย รองรับหลายภาษา',
+                btn2Title: 'เช็คตารางงานวันนี้ · พรุ่งนี้',
+                btn2Sub: 'ตรวจสอบสถานที่และคิวงาน',
+                btn3Title: 'เช็คค่าแรงรายวัน · ยอดเงิน',
+                btn3Sub: 'ตรวจสอบประวัติการทำงานและค่าจ้าง',
+                bottomBtn: 'เพิ่มไปยังหน้าจอหลักเพื่อใช้เหมือนแอป',
+                installTitle: 'เพิ่มไปยังหน้าจอหลัก',
+                androidTitle: 'Android (Chrome / Samsung)',
+                androidDesc: 'กดปุ่ม <strong>เมนู (⋮ หรือ ≡)</strong> → เลือก <strong>[เพิ่มลงในหน้าจอหลัก]</strong>',
+                iosTitle: 'iPhone (Safari)',
+                iosDesc: 'กดปุ่ม <strong>แชร์ (□↑)</strong> ด้านล่าง → เลือก <strong>[เพิ่มไปยังหน้าจอโฮม]</strong>',
+                confirm: 'ตกลง',
+                close: 'ปิด',
+                assignTitle: 'เช็คตารางงาน',
+                payTitle: 'เช็คค่าแรงรายวัน',
+                infoDesc: 'กรุณาโทรสอบถามหรือติดต่อผ่าน KakaoTalk เพื่อความรวดเร็ว',
+                kakaoGuide: 'ค้นหา <strong>다모아인력</strong> ใน KakaoTalk',
+                callBtn: 'โทรออก (041-332-8888)'
+            },
+            km: {
+                topBanner: 'រក្សាទុកជាកម្មវិធីលើអេក្រង់ដើម',
+                installBtn: 'ដំឡើង',
+                location: 'Yesan · Oga, Chungnam',
+                logoBadge: 'ទីភ្នាក់ងារការងារ',
+                statusOpen: 'អាចពិគ្រោះយោបល់បានឥឡូវនេះ',
+                statusClosed: 'ក្រៅម៉ោងធ្វើការ (បើក 04:00)',
+                statusHours: 'ម៉ោងធ្វើការ 04:00 ~ 23:00',
+                slogan: 'ការតភ្ជាប់ការងារដែលទុកចិត្តបាន · ទូទាត់ប្រាក់រហ័ស',
+                btn1Title: 'ដាក់ពាក្យស្វែងរកការងារ / រកកម្មករ',
+                btn1Sub: 'ងាយស្រួលដាក់ពាក្យ (គាំទ្រច្រើនភាសា)',
+                btn2Title: 'ពិនិត្យការចាត់តាំងការងារថ្ងៃនេះ · ស្អែក',
+                btn2Sub: 'ពិនិត្យមើលទីតាំងការងារ',
+                btn3Title: 'ពិនិត្យប្រាក់ឈ្នួលប្រចាំថ្ងៃ',
+                btn3Sub: 'ពិនិត្យប្រវត្តិការងារ និងការទូទាត់',
+                bottomBtn: 'បន្ថែមទៅអេក្រង់ដើមដូចជាកម្មវិធី',
+                installTitle: 'បន្ថែមទៅអេក្រង់ដើម',
+                androidTitle: 'Android (Chrome / Samsung)',
+                androidDesc: 'ចុច <strong>ម៉ឺនុយ (⋮ ឬ ≡)</strong> → ជ្រើសរើស <strong>[បន្ថែមទៅអេក្រង់ដើម]</strong>',
+                iosTitle: 'iPhone (Safari)',
+                iosDesc: 'ចុច <strong>ចែករំលែក (□↑)</strong> → ជ្រើសរើស <strong>[Add to Home Screen]</strong>',
+                confirm: 'យល់ព្រម',
+                close: 'បិទ',
+                assignTitle: 'ពិនិត្យការចាត់តាំងការងារ',
+                payTitle: 'ពិនិត្យប្រាក់ឈ្នួល',
+                infoDesc: 'សូមទូរស័ព្ទ ឬទាក់ទងតាម KakaoTalk ដើម្បីទទួលបានព័ត៌មានរហ័ស។',
+                kakaoGuide: 'ស្វែងរក <strong>다모아인력</strong> នៅលើ KakaoTalk',
+                callBtn: 'ហៅទូរស័ព្ទ (041-332-8888)'
+            },
+            ne: {
+                topBanner: 'होम स्क्रिनमा एपको रूपमा सेभ गर्नुहोस्',
+                installBtn: 'इन्स्टल',
+                location: 'येसान · ओगा, छुङनाम',
+                logoBadge: 'जनशक्ति एजेन्सी',
+                statusOpen: 'अहिले परामर्श उपलब्ध छ',
+                statusClosed: 'कार्यालय समय सकियो (०४:०० खुल्छ)',
+                statusHours: 'समय 04:00 ~ 23:00',
+                slogan: 'विश्वसनीय काम · छिटो र सही भुक्तानी',
+                btn1Title: 'काम / कामदार आवेदन',
+                btn1Sub: 'सजिलो आवेदन (बहुभाषिक समर्थन)',
+                btn2Title: 'आज · भोलिको कामको तालिका हेर्नुहोस्',
+                btn2Sub: 'साइट र ड्युटी जानकारी',
+                btn3Title: 'दैनिक ज्याला · हिसाब जाँच',
+                btn3Sub: 'कामको विवरण र भुक्तानी हेर्नुहोस्',
+                bottomBtn: 'एप जस्तै चलाउन होम स्क्रिनमा थप्नुहोस्',
+                installTitle: 'होम स्क्रिनमा थप्नुहोस्',
+                androidTitle: 'Android (Chrome / Samsung)',
+                androidDesc: '<strong>मेनु (⋮ वा ≡)</strong> थिच्नुहोस् → <strong>[Add to Home screen]</strong> छान्नुहोस्',
+                iosTitle: 'iPhone (Safari)',
+                iosDesc: 'तलको <strong>Share (□↑)</strong> बटन थिच्नुहोस् → <strong>[Add to Home Screen]</strong> छान्नुहोस्',
+                confirm: 'ठीक छ',
+                close: 'बन्द गर्नुहोस्',
+                assignTitle: 'कामको तालिका जाँच',
+                payTitle: 'दैनिक ज्याला · हिसाब जाँच',
+                infoDesc: 'सही जानकारीको लागि कृपया फोन गर्नुहोस् वा KakaoTalk मा सम्पर्क गर्नुहोस्।',
+                kakaoGuide: 'KakaoTalk मा <strong>다모아인력</strong> खोज्नुहोस्',
+                callBtn: 'फोन गर्नुहोस् (041-332-8888)'
+            },
+            my: {
+                topBanner: 'ပင်မမျက်နှာပြင်တွင် အက်ပ်အဖြစ် သိမ်းဆည်းပါ',
+                installBtn: 'ထည့်သွင်းရန်',
+                location: 'Yesan · Oga, Chungnam',
+                logoBadge: 'အလုပ်အကိုင်အေဂျင်စီ',
+                statusOpen: 'ယခု ဆွေးနွေးနိုင်ပါသည်',
+                statusClosed: 'ဆိုင်ပိတ်ချိန် (04:00 ဖွင့်သည်)',
+                statusHours: 'ဖွင့်ချိန် 04:00 ~ 23:00',
+                slogan: 'ယုံကြည်စိတ်ချရသော အလုပ်ချိတ်ဆက်မှု · မြန်ဆန်မှန်ကန်သော လုပ်ခလစာ',
+                btn1Title: 'အလုပ်လျှောက်ထားရန် / လုပ်သားခေါ်ရန်',
+                btn1Sub: 'လွယ်ကူစွာ လျှောက်ထားနိုင်သည်',
+                btn2Title: 'ယနေ့ · မနက်ဖြန် အလုပ်အချိန်ဇယား စစ်ရန်',
+                btn2Sub: 'လုပ်ငန်းခွင်နှင့် တာဝန်ကျမှု စစ်ဆေးရန်',
+                btn3Title: 'နေ့စားခ · ငွေစာရင်း စစ်ရန်',
+                btn3Sub: 'အလုပ်ဆင်းရက်နှင့် ငွေရှင်းတမ်း စစ်ရန်',
+                bottomBtn: 'အက်ပ်ကဲ့သို့ သုံးရန် ပင်မမျက်နှာပြင်သို့ ထည့်ပါ',
+                installTitle: 'ပင်မမျက်နှာပြင်သို့ ထည့်ရန်',
+                androidTitle: 'Android (Chrome / Samsung)',
+                androidDesc: '<strong>မီနူး (⋮ သို့မဟုတ် ≡)</strong> ကိုနှိပ်ပါ → <strong>[Add to Home screen]</strong> ကိုရွေးပါ',
+                iosTitle: 'iPhone (Safari)',
+                iosDesc: 'အောက်ခြေရှိ <strong>Share (□↑)</strong> ကိုနှိပ်ပါ → <strong>[Add to Home Screen]</strong> ကိုရွေးပါ',
+                confirm: 'အိုကေ',
+                close: 'ပိတ်ရန်',
+                assignTitle: 'အလုပ်အချိန်ဇယား စစ်ရန်',
+                payTitle: 'နေ့စားခ · ငွေစာရင်း စစ်ရန်',
+                infoDesc: 'အသေးစိတ်သိရှိလိုပါက ဖုန်းဆက်ပါ သို့မဟုတ် KakaoTalk မှ ဆက်သွယ်ပါ။',
+                kakaoGuide: 'KakaoTalk တွင် <strong>다모아인력</strong> ဟု ရှာပါ',
+                callBtn: 'ဖုန်းခေါ်ရန် (041-332-8888)'
+            }
+        };
+
+        let currentLang = 'ko';
+        let isOpenNow = true;
+
+        function setText(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.innerText = text;
+        }
+
+        function setHtml(id, html) {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = html;
+        }
+
+        function changeLanguage(lang) {
+            currentLang = i18n[lang] ? lang : 'ko';
+            const t = i18n[currentLang];
+            
+            document.getElementById('lang-select').value = currentLang;
+            setText('txt-top-banner', t.topBanner);
+            setText('txt-install-btn', t.installBtn);
+            setText('txt-location', t.location);
+            setText('txt-logo-badge', t.logoBadge);
+            setText('txt-status-hours', t.statusHours);
+            setText('txt-slogan', t.slogan);
+            setText('txt-btn1-title', t.btn1Title);
+            setText('txt-btn1-sub', t.btn1Sub);
+            setText('txt-btn2-title', t.btn2Title);
+            setText('txt-btn2-sub', t.btn2Sub);
+            setText('txt-btn3-title', t.btn3Title);
+            setText('txt-btn3-sub', t.btn3Sub);
+            setText('txt-bottom-btn', t.bottomBtn);
+
+            // 모달 텍스트 업데이트
+            setText('txt-modal-install-title', t.installTitle);
+            setText('txt-android-title', t.androidTitle);
+            setHtml('txt-android-desc', t.androidDesc);
+            setText('txt-ios-title', t.iosTitle);
+            setHtml('txt-ios-desc', t.iosDesc);
+            setText('txt-modal-close', t.confirm);
+            setText('txt-info-close', t.close);
+            setText('txt-info-desc', t.infoDesc);
+            setHtml('txt-kakao-guide', t.kakaoGuide);
+            setText('txt-call-btn', t.callBtn);
+
+            // 상담 가능 여부 문구 갱신
+            setText('txt-status-title', isOpenNow ? t.statusOpen : t.statusClosed);
+        }
+
+        // KST 실시간 시계 및 운영시간(04:00 ~ 23:00) 체크
+        function updateClock() {
+            const now = new Date();
+            // UTC 기준 한국 시간(+9시간) 계산
+            const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const kst = new Date(utc + (9 * 3600000));
+
+            const hours = kst.getHours();
+            const minutes = kst.getMinutes();
+            const hh = String(hours).padStart(2, '0');
+            const mm = String(minutes).padStart(2, '0');
+
+            document.getElementById('kst-clock').innerText = `${hh}:${mm}`;
+
+            // 운영시간: 04:00 이상 ~ 23:00 미만
+            isOpenNow = (hours >= 4 && hours < 23);
+            const dot = document.getElementById('status-dot');
+            const t = i18n[currentLang];
+
+            if (isOpenNow) {
+                dot.className = 'status-dot-ring relative inline-flex rounded-full h-3.5 w-3.5 bg-green-400';
+                setText('txt-status-title', t.statusOpen);
+            } else {
+                dot.className = 'status-dot-ring relative inline-flex rounded-full h-3.5 w-3.5 bg-yellow-400';
+                setText('txt-status-title', t.statusClosed);
+            }
+        }
+
+        // ===== 홈 화면에 앱으로 저장 (설치 버튼 한 번) =====
+        const APP_URL = 'https://seperosjhg.github.io/damoa/app/';
+        const UA = navigator.userAgent || '';
+        const isIOS = /iphone|ipad|ipod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isAndroid = /android/i.test(UA);
+        const isKakao = /KAKAOTALK/i.test(UA);
+        const isInApp = isKakao || /NAVER\(inapp|Line\/|FBAN|FBAV|FB_IAB|Instagram|DaumApps|BAND\/|; wv\)/i.test(UA);
+        let deferredPrompt = null; // 브라우저가 건네주는 "설치 창"
+
+        function isStandalone() {
+            return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+        }
+
+        // 이미 앱으로 열었거나 설치가 끝나면 설치 버튼을 숨긴다
+        function hideInstallUI() {
+            ['install-top', 'install-bottom'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredPrompt = null;
+            hideInstallUI();
+            closeModal('install-modal');
+        });
+
+        function waitForPrompt(ms) {
+            return new Promise((resolve) => {
+                const t0 = Date.now();
+                (function tick() {
+                    if (deferredPrompt || Date.now() - t0 > ms) resolve(deferredPrompt);
+                    else setTimeout(tick, 100);
+                })();
+            });
+        }
+
+        async function installApp() {
+            // 카카오톡 같은 앱 안에서 열렸으면 설치가 안 되므로 먼저 기본 브라우저로 넘긴다
+            if (isInApp && !isStandalone() && (isKakao || isAndroid)) {
+                if (isKakao) {
+                    location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(APP_URL);
+                } else {
+                    location.href = 'intent://seperosjhg.github.io/damoa/app/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(APP_URL) + ';end';
+                }
+                setTimeout(() => { if (!document.hidden) openInstallModal(); }, 1500);
+                return;
+            }
+
+            // 안드로이드: 설치 창이 준비될 때까지 잠깐 기다린다
+            if (!deferredPrompt && isAndroid && !isStandalone()) await waitForPrompt(1500);
+
+            if (deferredPrompt) {
+                const p = deferredPrompt;
+                deferredPrompt = null;
+                try {
+                    p.prompt(); // 브라우저 설치 창 (확인 한 번)
+                    const choice = await p.userChoice;
+                    if (choice && choice.outcome === 'accepted') hideInstallUI();
+                } catch (err) {
+                    openInstallModal();
+                }
+                return;
+            }
+
+            // 아이폰처럼 설치 창을 못 띄우는 기기에는 그 기기 방법만 짧게 보여 준다
+            openInstallModal();
+        }
+
+        // 모달 제어 함수
+        function openInstallModal() {
+            const boxAndroid = document.getElementById('box-android');
+            const boxIos = document.getElementById('box-ios');
+            if (boxAndroid && boxIos) {
+                boxAndroid.classList.toggle('hidden', isIOS);
+                boxIos.classList.toggle('hidden', isAndroid && !isIOS);
+            }
+            document.getElementById('install-modal').classList.remove('hidden');
+        }
+
+        function openInfoModal(type) {
+            const t = i18n[currentLang];
+            setText('txt-info-title', type === 'assign' ? t.assignTitle : t.payTitle);
+            document.getElementById('info-modal').classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function closeModalOnBackdrop(event, id) {
+            if (event.target.id === id) {
+                closeModal(id);
+            }
+        }
+
+        // 초기화: 스마트폰 언어 자동 감지 + 시계 시작
+        window.addEventListener('DOMContentLoaded', () => {
+            const browserLang = (navigator.language || navigator.userLanguage || 'ko').toLowerCase();
+            const shortLang = browserLang.split('-')[0];
+            
+            if (i18n[shortLang]) {
+                changeLanguage(shortLang);
+            } else {
+                changeLanguage('ko');
+            }
+
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            if (isStandalone()) hideInstallUI();
+        });
+
+        // 앱처럼 설치되게 하는 서비스 워커 등록
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>
